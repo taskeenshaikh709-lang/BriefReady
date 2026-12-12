@@ -1,3 +1,4 @@
+
 import os
 from dotenv import load_dotenv
 
@@ -14,11 +15,18 @@ class Config:
     AUTH_COOKIE_SECURE = os.environ.get("AUTH_COOKIE_SECURE", "false").lower() == "true"
     RESET_TOKEN_EXPIRATION_MINUTES = int(os.environ.get("RESET_TOKEN_EXPIRATION_MINUTES", 30))
 
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "DATABASE_URL", f"sqlite:///{os.path.join(basedir, 'instance', 'briefready.db')}"
+    database_url = os.environ.get(
+        "DATABASE_URL",
+        f"sqlite:///{os.path.join(basedir, 'instance', 'briefready.db')}"
     )
+
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace("postgres://", "postgresql://", 1)
+
+    SQLALCHEMY_DATABASE_URI = database_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH", 1048576))  # 1 MB
+
     CORS_ORIGINS = [
         origin.strip()
         for origin in os.environ.get(
@@ -26,6 +34,7 @@ class Config:
         ).split(",")
         if origin.strip()
     ]
+
     MAX_REQUEST_TEXT_LENGTH = 20000
     MIN_REQUEST_TEXT_LENGTH = 10
 
@@ -43,6 +52,7 @@ class Config:
     ML_MODEL_DIR = os.environ.get(
         "ML_MODEL_DIR", os.path.join(basedir, "app", "ml", "artifacts")
     )
+
     RATE_LIMIT_WINDOW_SECONDS = int(os.environ.get("RATE_LIMIT_WINDOW_SECONDS", 60))
     RATE_LIMIT_MAX_ATTEMPTS = int(os.environ.get("RATE_LIMIT_MAX_ATTEMPTS", 30))
 
